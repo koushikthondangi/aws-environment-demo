@@ -1,0 +1,36 @@
+﻿name: Deploy application
+
+on:
+  push:
+    branches:
+      - develop
+      - main
+
+jobs:
+  deploy-dev:
+    if: github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    environment: development
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy to development
+        shell: pwsh
+        env:
+          S3_BUCKET: ${{ vars.S3_BUCKET }}
+        run: |
+          aws s3 cp app/index.html "s3://$env:S3_BUCKET/index.html"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+  deploy-prod:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy to production
+        shell: pwsh
+        env:
+          S3_BUCKET: ${{ vars.S3_BUCKET }}
+        run: |
+          aws s3 cp app/index.html "s3://$env:S3_BUCKET/index.html"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
